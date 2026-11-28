@@ -427,20 +427,21 @@ public class UltraCosmetics extends JavaPlugin {
         }
 
         Consumer<Player> closeInv = p -> {
-            try {
-                if (InventoryViewHelper.getTopInventory(p).getHolder() instanceof CosmeticsInventoryHolder) {
-                    p.closeInventory();
-                }
-            } catch (Exception ignored) {
-                // Prone to failure in some circumstances
+            if (InventoryViewHelper.getTopInventory(p).getHolder() instanceof CosmeticsInventoryHolder) {
+                p.closeInventory();
             }
+
         };
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            if (schedulerAvailable) {
-                getScheduler().runAtEntity(player, t -> closeInv.accept(player));
-            } else {
-                closeInv.accept(player);
+        try {
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                if (schedulerAvailable) {
+                    getScheduler().runAtEntity(player, t -> closeInv.accept(player));
+                } else {
+                    closeInv.accept(player);
+                }
             }
+        } catch (Throwable ignored) {
+            // Prone to failure in some circumstances
         }
 
         playerManager.dispose();
