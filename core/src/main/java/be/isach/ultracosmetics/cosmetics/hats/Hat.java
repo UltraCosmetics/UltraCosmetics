@@ -11,10 +11,6 @@ public class Hat extends ArmorCosmetic<HatType> {
     public Hat(UltraPlayer owner, HatType type, UltraCosmetics ultraCosmetics) {
         super(owner, type, ultraCosmetics);
         setItemStack(type.getItemStack());
-    }
-
-    @Override
-    protected void onEquip() {
         // Setting the item is done in ArmorCosmetic#tryEquip
     }
 

@@ -9,6 +9,7 @@ import be.isach.ultracosmetics.menu.MenuItemHandler;
 import be.isach.ultracosmetics.player.UltraPlayer;
 import be.isach.ultracosmetics.player.UltraPlayerManager;
 import be.isach.ultracosmetics.run.FallDamageManager;
+import be.isach.ultracosmetics.util.ItemFactory;
 import com.tcoded.folialib.wrapper.task.WrappedTask;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -24,7 +25,6 @@ import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.*;
 
-import java.util.Arrays;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -174,26 +174,8 @@ public class PlayerListener implements Listener {
         if (isNPC(event.getEntity())) {
             return;
         }
-        if (MenuItemHandler.isMenuItem(event.getEntity().getInventory().getItem(menuItemSlot))) {
-            event.getDrops().remove(event.getEntity().getInventory().getItem(menuItemSlot));
-            event.getEntity().getInventory().setItem(menuItemSlot, null);
-        }
+        event.getDrops().removeIf(ItemFactory::isMarked); // menu item, all cosmetic items, etc
         UltraPlayer ultraPlayer = pm.getUltraPlayer(event.getEntity());
-        if (ultraPlayer.getCurrentGadget() != null) {
-            event.getDrops().remove(ultraPlayer.getCurrentGadget().getItemStack());
-        }
-        if (ultraPlayer.getCurrentHat() != null) {
-            event.getDrops().remove(ultraPlayer.getCurrentHat().getItemStack());
-        }
-        Arrays.asList(ArmorSlot.values()).forEach(armorSlot -> {
-            if (ultraPlayer.getCurrentSuit(armorSlot) != null) {
-                event.getDrops().remove(ultraPlayer.getCurrentSuit(armorSlot).getItemStack());
-            }
-        });
-        if (ultraPlayer.getCurrentEmote() != null) {
-            event.getDrops().remove(ultraPlayer.getCurrentEmote().getItemStack());
-        }
-
         ultraPlayer.withPreserveEquipped(() -> {
             for (Category cat : Category.values()) {
                 if (cat.isClearOnDeath()) {

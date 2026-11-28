@@ -198,15 +198,9 @@ public abstract class Gadget extends Cosmetic<GadgetType> implements UnmovableIt
         return true;
     }
 
+    @Override
     public boolean itemMatches(ItemStack stack) {
-        if (stack == null || stack.getType() != getItemStack().getType() || !stack.hasItemMeta() ||
-                !stack.getItemMeta().hasDisplayName()) {
-            return false;
-        }
-
-        // Case sensitivity causes issues with hex color codes for some reason, even with MiniMessage
-        return stack.getItemMeta().getDisplayName().toLowerCase(Locale.ROOT)
-                .equals(MessageManager.toLegacy(getItemDisplayName()).toLowerCase(Locale.ROOT));
+        return ItemFactory.hasTag(stack, cosmeticType.getItemTag());
     }
 
     @Override

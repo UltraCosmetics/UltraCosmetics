@@ -126,7 +126,9 @@ public class ItemFactory {
     }
 
     /**
-     * Apply a marker to an item to indicate it's managed by UC.
+     * Apply a marker to an item to indicate it's managed by UC. This is different than marking an item
+     * as "unpickable"; the player can have this item in their inventory, but usually only in a designated slot.
+     * The item should not be usable for anything else, e.g. right clicking or crafting.
      *
      * @param item The item to modify. It will be modified in-place.
      * @return {@code item}, for convenience
@@ -136,6 +138,10 @@ public class ItemFactory {
         meta.getPersistentDataContainer().set(MARKER, PersistentDataType.BYTE, (byte) 1);
         item.setItemMeta(meta);
         return item;
+    }
+
+    public static boolean isMarked(ItemStack item) {
+        return hasTag(item, MARKER);
     }
 
     /**
@@ -292,6 +298,10 @@ public class ItemFactory {
             }
         }
         return false;
+    }
+
+    public static boolean hasTag(ItemStack item, NamespacedKey tag) {
+        return item != null && item.hasItemMeta() && item.getItemMeta().getPersistentDataContainer().has(tag);
     }
 
     private static <T> T randomFromList(List<T> mats) {

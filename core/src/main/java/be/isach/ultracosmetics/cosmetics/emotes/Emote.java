@@ -19,6 +19,7 @@ public class Emote extends ArmorCosmetic<EmoteType> {
 
     @Override
     protected void onEquip() {
+        super.onEquip();
         animation.start();
     }
 

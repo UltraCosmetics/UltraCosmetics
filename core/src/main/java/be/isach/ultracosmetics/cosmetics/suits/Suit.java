@@ -51,10 +51,6 @@ public class Suit extends ArmorCosmetic<SuitType> {
                 MessageManager.getLegacyMessage("Suits.Suit-Part-Lore")));
     }
 
-    @Override
-    protected void onEquip() {
-    }
-
     /**
      * Called on the first update when the entire suit is equipped. Dispatched only to the chestplate.
      * Suit must implement {@code Updatable} for this to be detected.

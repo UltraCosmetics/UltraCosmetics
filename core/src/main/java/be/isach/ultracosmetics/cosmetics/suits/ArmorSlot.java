@@ -15,6 +15,16 @@ public enum ArmorSlot {
         this.bukkitSlot = bukkitSlot;
     }
 
+    public int slotIndex() {
+        // https://minetools.in/inventory-slots
+        return switch (this) {
+            case HELMET -> 39;
+            case CHESTPLATE -> 38;
+            case LEGGINGS -> 37;
+            case BOOTS -> 36;
+        };
+    }
+
     public EquipmentSlot toBukkit() {
         return bukkitSlot;
     }

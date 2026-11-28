@@ -7,9 +7,10 @@ import be.isach.ultracosmetics.cosmetics.suits.ArmorSlot;
 import be.isach.ultracosmetics.cosmetics.type.CosmeticType;
 import be.isach.ultracosmetics.player.UltraPlayer;
 import be.isach.ultracosmetics.util.ItemFactory;
+import be.isach.ultracosmetics.util.PlayerUtils;
+import be.isach.ultracosmetics.util.UnmovableItemProvider;
 import com.cryptomorin.xseries.XAttribute;
 import com.cryptomorin.xseries.XMaterial;
-import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
@@ -17,9 +18,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -32,7 +31,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-public abstract class ArmorCosmetic<T extends CosmeticType<?>> extends Cosmetic<T> {
+public abstract class ArmorCosmetic<T extends CosmeticType<?>> extends Cosmetic<T> implements UnmovableItemProvider {
     protected final Map<Attribute, Double> attributes;
     private ItemStack itemStack;
 
@@ -42,9 +41,16 @@ public abstract class ArmorCosmetic<T extends CosmeticType<?>> extends Cosmetic<
     }
 
     @Override
+    protected void onEquip() {
+        getUltraCosmetics().getUnmovableItemListener().addProvider(this);
+    }
+
+    @Override
     public void clear() {
         super.clear();
         setArmorItem(null);
+        PlayerUtils.removeItems(getPlayer(), this::itemMatches);
+        getUltraCosmetics().getUnmovableItemListener().removeProvider(this);
     }
 
     @Override
@@ -76,7 +82,9 @@ public abstract class ArmorCosmetic<T extends CosmeticType<?>> extends Cosmetic<
     }
 
     protected void writeAttributes(ItemStack stack) {
-        if (attributes.isEmpty()) return;
+        if (attributes.isEmpty()) {
+            return;
+        }
         ItemMeta meta = stack.getItemMeta();
         if (meta.hasAttributeModifiers()) {
             meta.removeAttributeModifier(getArmorSlot().toBukkit());
@@ -93,14 +101,17 @@ public abstract class ArmorCosmetic<T extends CosmeticType<?>> extends Cosmetic<
     private Map<Attribute, Double> getAttributes() {
         Map<Attribute, Double> attrs = new HashMap<>();
         // Category defaults
-        loadAttributes(attrs, SettingsManager.getConfig().getConfigurationSection("Attribute-Bonus." + getCategory().toString()));
+        loadAttributes(attrs,
+                SettingsManager.getConfig().getConfigurationSection("Attribute-Bonus." + getCategory().toString()));
         // By loading this one second, any values found here will override the ones present in the defaults section
         loadAttributes(attrs, SettingsManager.getConfig().getConfigurationSection(getOptionPath("Attribute-Bonus")));
         return attrs;
     }
 
     private void loadAttributes(Map<Attribute, Double> attrs, ConfigurationSection section) {
-        if (section == null) return;
+        if (section == null) {
+            return;
+        }
         for (String key : section.getKeys(false)) {
             try {
                 Optional<XAttribute> attr = XAttribute.of(key);
@@ -157,28 +168,19 @@ public abstract class ArmorCosmetic<T extends CosmeticType<?>> extends Cosmetic<
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onInventoryClick(InventoryClickEvent event) {
-        handleClick(event);
-    }
-
-    @EventHandler
-    public void onItemDrop(PlayerDropItemEvent event) {
-        if (event.getPlayer() == getPlayer() && isItemThis(event.getItemDrop().getItemStack())) {
-            event.getItemDrop().remove();
-            handleDrop();
-        }
-    }
-
     // Prevent 1.19.4 armor item switching
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
-        if (event.getPlayer() != getPlayer() || !event.hasItem()) return;
-        if (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        if (event.getPlayer() != getPlayer() || !event.hasItem()) {
+            return;
+        }
+        if (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK) {
+            return;
+        }
         if (canSwapToOurSlot(event.getItem())) {
             event.setUseItemInHand(Event.Result.DENY);
         }
-        if (isItemThis(event.getItem())) {
+        if (itemMatches(event.getItem())) {
             event.setUseItemInHand(Event.Result.DENY);
             clear();
         }
@@ -186,7 +188,9 @@ public abstract class ArmorCosmetic<T extends CosmeticType<?>> extends Cosmetic<
 
     @SuppressWarnings("UnstableApiUsage")
     private boolean canSwapToOurSlot(ItemStack item) {
-        if (item == null || item.getItemMeta() == null) return false;
+        if (item == null || item.getItemMeta() == null) {
+            return false;
+        }
         Material type = item.getType();
         if (type.name().endsWith("_" + getArmorSlot())) {
             return true;
@@ -205,31 +209,31 @@ public abstract class ArmorCosmetic<T extends CosmeticType<?>> extends Cosmetic<
         return false;
     }
 
-    private void handleDrop() {
+    @Override
+    public boolean itemMatches(ItemStack is) {
+        return ItemFactory.hasTag(is, cosmeticType.getItemTag());
+    }
+
+    @Override
+    public void handleDrop(PlayerDropItemEvent event) {
         if (SettingsManager.getConfig().getBoolean("Remove-Gadget-With-Drop")) {
             clear();
         }
     }
 
-    private void handleClick(InventoryClickEvent event) {
-        Player player = (Player) event.getWhoClicked();
-        ItemStack current = event.getCurrentItem();
-        // The cursor check here is vital, otherwise the item stays in the helmet slot
-        // but gets duplicated elsewhere in the inventory.
-        if (player == getPlayer() && (isItemThis(current) || isItemThis(event.getCursor()))) {
-            event.setCancelled(true);
-            // player.updateInventory();
-            if (event.getAction().name().contains("DROP")) {
-                handleDrop();
-            }
-            if (player.getGameMode() == GameMode.CREATIVE) {
-                player.closeInventory();
-            }
-        }
+    @Override
+    public int getSlot() {
+        return getArmorSlot().slotIndex();
     }
 
-    protected boolean isItemThis(ItemStack is) {
-        return is != null && is.hasItemMeta() && is.getItemMeta().getPersistentDataContainer().has(getType().getItemTag());
+    @Override
+    public void moveItem(int slot, Player player) {
+        clear();
+    }
+
+    @Override
+    public void handleInteract(PlayerInteractEvent event) {
+        // cannot happen
     }
 
     protected abstract ArmorSlot getArmorSlot();

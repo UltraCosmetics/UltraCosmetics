@@ -20,6 +20,7 @@ public class SuitRave extends Suit implements Updatable {
 
     @Override
     public void onEquip() {
+        super.onEquip();
         // If the player has another rave suit part equipped already,
         // sync up the update timers.
         for (ArmorSlot slot : ArmorSlot.values()) {
