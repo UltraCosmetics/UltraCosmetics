@@ -7,6 +7,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
+import org.bukkit.block.Container;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
@@ -15,12 +16,7 @@ import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.ListIterator;
-import java.util.Set;
+import java.util.*;
 
 public class StructureRollback implements Listener {
     private static final Set<StructureRollback> INSTANCES = new HashSet<>();
@@ -81,13 +77,26 @@ public class StructureRollback implements Listener {
         setToRestore(block, newType, true);
     }
 
+    private void clearContainer(Block block) {
+        // Delete container contents before deleting container to ensure it doesn't drop contents when setting its type.
+        // Doesn't matter for shulkers and such, but also doesn't hurt since we restore the full state after.
+        BlockState state = block.getState();
+        if (state instanceof Container container) {
+            // Unlike normal BlockState methods, getInventory() does not access the inventory stored in the snapshot,
+            // but the placed container inventory directly. Thus, calling update() would actually be counterproductive.
+            container.getInventory().clear();
+        }
+    }
+
     public void setToRestore(Block block, XMaterial newType, boolean applyPhysics) {
         states.put(block, block.getState());
+        clearContainer(block);
         XBlock.setType(block, newType, applyPhysics);
     }
 
     public void setToRestore(Block block, Material newType, boolean applyPhysics) {
         states.put(block, block.getState());
+        clearContainer(block);
         block.setType(newType, applyPhysics);
     }
 
