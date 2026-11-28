@@ -1792,7 +1792,7 @@ Projectile-Effects:
     Description: Estrelas ciano
   Explosion:
     name: <bold><dark_red>Explosão
-    Description: BOOM!
+    Description: CABUM!
   Cloud:
     name: <bold><white>Nuvem
     Description: Nuvens brancas
@@ -1837,7 +1837,7 @@ Death-Effects:
   Unequip: <prefix> <blue>Você desequipou <death-effectname>
   Explosion:
     name: <bold><dark_red>Explosão
-    Description: BOOM!
+    Description: CABUM!
   Firework:
     name: <bold><gray>Foguete de Artifício
     Description: |-
