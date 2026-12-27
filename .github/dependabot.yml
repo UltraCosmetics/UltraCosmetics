@@ -8,6 +8,7 @@ registries:
     type: maven-repository
     url: "https://repo.rosewooddev.io/repository/public"
 
+
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
