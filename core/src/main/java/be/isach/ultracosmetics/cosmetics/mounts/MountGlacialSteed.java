@@ -21,7 +21,7 @@ public class MountGlacialSteed extends MountAbstractHorse {
 
     public MountGlacialSteed(UltraPlayer owner, MountType type, UltraCosmetics ultraCosmetics) {
         super(owner, type, ultraCosmetics);
-        display = ParticleDisplay.of(XParticle.ITEM_SNOWBALL).offset(0.4, 0.2, 0.4).withCount(5)
+        display = ParticleDisplay.of(XParticle.FREEZING).offset(0.4, 0.2, 0.4).withCount(5)
                 .withLocationCaller(() -> entity.getLocation().add(0, 1, 0));
     }
 

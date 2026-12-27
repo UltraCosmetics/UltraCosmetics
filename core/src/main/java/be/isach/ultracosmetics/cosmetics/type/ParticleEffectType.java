@@ -17,17 +17,17 @@ public class ParticleEffectType extends CosmeticParticleType<ParticleEffect> {
     }
 
     public static void register() {
-        new ParticleEffectType("SnowCloud", 1, XParticle.ITEM_SNOWBALL, XMaterial.SNOWBALL, ParticleEffectCloud.class,
+        new ParticleEffectType("SnowCloud", 1, XParticle.FREEZING, XMaterial.SNOWBALL, ParticleEffectCloud.class,
                 true);
         new ParticleEffectType("BloodHelix", 1, XParticle.DUST, XMaterial.REDSTONE, ParticleEffectBloodHelix.class,
                 true);
-        new ParticleEffectType("FrostLord", 1, XParticle.ITEM_SNOWBALL, XMaterial.PACKED_ICE,
+        new ParticleEffectType("FrostLord", 1, XParticle.FREEZING, XMaterial.PACKED_ICE,
                 ParticleEffectFrostLord.class, true);
         new ParticleEffectType("FlameRings", 1, XParticle.FLAME, XMaterial.BLAZE_POWDER, ParticleEffectFlameRings.class,
                 false);
         new ParticleEffectType("GreenSparks", 1, XParticle.HAPPY_VILLAGER, XMaterial.EMERALD,
                 ParticleEffectGreenSparks.class, false);
-        new ParticleEffectType("FrozenWalk", 1, XParticle.ITEM_SNOWBALL, XMaterial.SNOWBALL,
+        new ParticleEffectType("FrozenWalk", 1, XParticle.FREEZING, XMaterial.SNOWBALL,
                 ParticleEffectFrozenWalk.class, false);
         new ParticleEffectType("Music", 4, XParticle.NOTE, XMaterial.MUSIC_DISC_MALL, ParticleEffectMusic.class, true);
         new ParticleEffectType("Enchanted", 1, XParticle.ENCHANT, XMaterial.BOOK, ParticleEffectEnchanted.class, true);

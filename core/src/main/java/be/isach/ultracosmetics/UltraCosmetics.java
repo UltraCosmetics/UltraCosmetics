@@ -389,7 +389,7 @@ public class UltraCosmetics extends JavaPlugin {
     }
 
     private boolean loadPaperSupport() {
-        if (!XReflection.supports(20)) {
+        if (!XReflection.supports(1, 20)) {
             // Commodore didn't have a new enough version of ASM to load Java 21 classes until 1.20
             return false;
         }

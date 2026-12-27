@@ -212,7 +212,7 @@ public class ItemFactory {
 
     public static ItemStack createSkull(String url, String name) {
         ItemStack head = create(XMaterial.PLAYER_HEAD, name);
-        if (XReflection.supports(18)) {
+        if (XReflection.supports(1, 18)) {
             SkullMeta meta = (SkullMeta) head.getItemMeta();
             UUID uuid = UUID.nameUUIDFromBytes(url.getBytes());
             PlayerProfile profile = Bukkit.createPlayerProfile(uuid, uuid.toString().substring(0, 16));
