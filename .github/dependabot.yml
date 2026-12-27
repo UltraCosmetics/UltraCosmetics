@@ -1,5 +1,10 @@
 version: 2
 
+registries: 
+  aikar:
+    type: maven-repository
+    url: "https://repo.aikar.co/nexus/content/groups/aikar"
+
 
 updates:
   - package-ecosystem: "github-actions"
@@ -17,6 +22,8 @@ updates:
       time: "23:00"
       timezone: America/New_York
     open-pull-requests-limit: 10
+    registries: 
+      - aikar
     ignore:
       - dependency-name: "io.papermc.paper:paper-api"
       - dependency-name: "org.spigotmc:spigot-api"
