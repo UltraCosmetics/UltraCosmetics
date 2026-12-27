@@ -1,6 +1,6 @@
 version: 2
 
-registries: 
+registries:
   aikar:
     type: maven-repository
     url: "https://repo.aikar.co/nexus/content/groups/aikar"
@@ -40,8 +40,14 @@ updates:
       time: "23:00"
       timezone: America/New_York
     open-pull-requests-limit: 10
-    registries: 
-      - "*"
+    registries:
+      - "aikar"
+      - "glaremasters"
+      - "mvn-lib"
+      - "nightexpress"
+      - "olziedev"
+      - "rosewood"
+      - "scarsz"
     ignore:
       - dependency-name: "io.papermc.paper:paper-api"
       - dependency-name: "org.spigotmc:spigot-api"
