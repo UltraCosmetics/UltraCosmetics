@@ -4,7 +4,9 @@ registries:
   aikar:
     type: maven-repository
     url: "https://repo.aikar.co/nexus/content/groups/aikar"
-
+  rosewood:
+    type: maven-repository
+    url: "https://repo.rosewooddev.io/repository/public"
 
 updates:
   - package-ecosystem: "github-actions"
@@ -24,6 +26,7 @@ updates:
     open-pull-requests-limit: 10
     registries: 
       - aikar
+      - rosewood
     ignore:
       - dependency-name: "io.papermc.paper:paper-api"
       - dependency-name: "org.spigotmc:spigot-api"
