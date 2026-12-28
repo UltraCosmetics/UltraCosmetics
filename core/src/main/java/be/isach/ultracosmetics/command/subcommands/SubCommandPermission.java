@@ -10,6 +10,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -17,7 +18,8 @@ import java.util.Set;
 public class SubCommandPermission extends SubCommand {
 
     public SubCommandPermission(UltraCosmetics ultraCosmetics) {
-        super("permission", "Unlocks or locks a cosmetic for you or another user", "<add|remove> <category|*> <cosmetic|*> [player]", ultraCosmetics);
+        super("permission", "Unlocks or locks a cosmetic for you or another user",
+                "<add|remove> <category|*> <cosmetic|*> [player]", ultraCosmetics);
     }
 
     @Override
@@ -33,8 +35,10 @@ public class SubCommandPermission extends SubCommand {
         } else if (args[1].equalsIgnoreCase("remove")) {
             if (!ultraCosmetics.getPermissionManager().isUnsetSupported()) {
                 // ChatColor.RED to remove bold
-                error(sender, ChatColor.RED + "Removing cosmetic permissions through UC is only supported when UC is storing unlocked cosmetics.");
-                error(sender, ChatColor.RED + "Please use your permission plugin commands to remove cosmetic permissions instead.");
+                error(sender, ChatColor.RED +
+                        "Removing cosmetic permissions through UC is only supported when UC is storing unlocked cosmetics.");
+                error(sender, ChatColor.RED +
+                        "Please use your permission plugin commands to remove cosmetic permissions instead.");
                 return;
             }
             unlock = false;
@@ -43,20 +47,23 @@ public class SubCommandPermission extends SubCommand {
             return;
         }
 
-        Player target;
+        List<Player> targets = new ArrayList<>();
         if (args.length == 4) {
-            if (sender instanceof Player) {
-                target = (Player) sender;
+            if (sender instanceof Player target) {
+                targets.add(target);
             } else {
                 MessageManager.send(sender, "Must-Specify-Player");
                 return;
             }
+        } else if (args[4].equals("*")) {
+            targets.addAll(Bukkit.getOnlinePlayers());
         } else {
-            target = Bukkit.getPlayer(args[4]);
+            Player target = Bukkit.getPlayer(args[4]);
             if (target == null) {
                 MessageManager.send(sender, "Invalid-Player");
                 return;
             }
+            targets.add(target);
         }
         Set<CosmeticType<?>> cosmetics = new HashSet<>();
         if (args[2].equals("*")) {
@@ -83,10 +90,12 @@ public class SubCommandPermission extends SubCommand {
             }
         }
 
-        if (unlock) {
-            ultraCosmetics.getPermissionManager().setPermissions(target, cosmetics);
-        } else {
-            ultraCosmetics.getPermissionManager().unsetPermissions(target, cosmetics);
+        for (Player target : targets) {
+            if (unlock) {
+                ultraCosmetics.getPermissionManager().setPermissions(target, cosmetics);
+            } else {
+                ultraCosmetics.getPermissionManager().unsetPermissions(target, cosmetics);
+            }
         }
 
         sender.sendMessage(ChatColor.GREEN + "Success!");
@@ -102,7 +111,9 @@ public class SubCommandPermission extends SubCommand {
             options.add("*");
         } else if (args.length == 4) {
             Category cat = Category.fromString(args[2]);
-            if (cat == null || !cat.isEnabled()) return;
+            if (cat == null || !cat.isEnabled()) {
+                return;
+            }
             for (CosmeticType<?> type : cat.getEnabled()) {
                 options.add(type.getConfigName());
             }

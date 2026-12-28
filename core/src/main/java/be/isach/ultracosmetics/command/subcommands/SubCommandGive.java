@@ -13,6 +13,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -38,22 +39,25 @@ public class SubCommandGive extends SubCommand {
         }
 
         // TODO: support offline players? Maybe with OfflineUltraPlayer?
-        Player target;
+        List<Player> targets = new ArrayList<>();
 
         int targetArg = givingKey ? 3 : 4;
         if (args.length <= targetArg) {
             if (sender instanceof Player) {
-                target = (Player) sender;
+                targets.add((Player) sender);
             } else {
                 MessageManager.send(sender, "Must-Specify-Player");
                 return;
             }
+        } else if (args[targetArg].equals("*")) {
+            targets.addAll(Bukkit.getOnlinePlayers());
         } else {
-            target = Bukkit.getPlayer(args[targetArg]);
+            Player target = Bukkit.getPlayer(args[targetArg]);
             if (target == null) {
                 MessageManager.send(sender, "Invalid-Player");
                 return;
             }
+            targets.add(target);
         }
 
         if (givingKey) {
@@ -66,13 +70,9 @@ public class SubCommandGive extends SubCommand {
                 keys = Integer.parseInt(args[2]);
             }
 
+            final int finalKeys = keys;
             // negative keys is fine, see comment on addAmmo
-            addKeys(target, keys);
-
-            MessageManager.send(sender, "Treasure-Keys-Given",
-                    Placeholder.unparsed("keys", String.valueOf(keys)),
-                    Placeholder.unparsed("playername", target.getName()));
-            sender.sendMessage(ChatColor.GREEN.toString() + keys + " treasure keys given to " + target.getName());
+            targets.forEach(p -> addKeys(sender, p, finalKeys));
             return;
         }
 
@@ -102,18 +102,22 @@ public class SubCommandGive extends SubCommand {
         // a user has, that's on them I guess...
         int ammo = Integer.parseInt(args[3]);
 
-        addAmmo(gadgetType, target, ammo);
+        targets.forEach(p -> addAmmo(sender, gadgetType, p, ammo));
+    }
+
+    private void addKeys(CommandSender sender, Player player, int amount) {
+        ultraCosmetics.getPlayerManager().getUltraPlayer(player).addKeys(amount);
+        MessageManager.send(sender, "Treasure-Keys-Given",
+                Placeholder.unparsed("keys", String.valueOf(amount)),
+                Placeholder.unparsed("playername", player.getName()));
+        sender.sendMessage(ChatColor.GREEN.toString() + amount + " treasure keys given to " + player.getName());
+    }
+
+    private void addAmmo(CommandSender sender, GadgetType gadgetType, Player player, int ammo) {
+        ultraCosmetics.getPlayerManager().getUltraPlayer(player).addAmmo(gadgetType, ammo);
         MessageManager.send(sender, "Ammo-Given", Placeholder.unparsed("ammo", String.valueOf(ammo)),
                 Placeholder.unparsed("gadgetname", gadgetType.toString()),
-                Placeholder.unparsed("playername", target.getName()));
-    }
-
-    private void addKeys(Player player, int amount) {
-        ultraCosmetics.getPlayerManager().getUltraPlayer(player).addKeys(amount);
-    }
-
-    private void addAmmo(GadgetType gadgetType, Player player, int ammo) {
-        ultraCosmetics.getPlayerManager().getUltraPlayer(player).addAmmo(gadgetType, ammo);
+                Placeholder.unparsed("playername", player.getName()));
     }
 
     @Override
